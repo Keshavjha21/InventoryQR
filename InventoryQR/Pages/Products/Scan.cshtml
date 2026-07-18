@@ -1,0 +1,130 @@
+﻿@page
+@model InventoryQR.Pages.Products.ScanModel
+@{
+    ViewData["Title"] = "Scan Product";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<style>
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 250px;
+        height: 100vh;
+        background: linear-gradient(180deg,#1e3c72,#2a5298);
+        padding: 20px;
+        color: #fff
+    }
+
+        .sidebar a {
+            display: block;
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin: 8px 0
+        }
+
+            .sidebar a:hover {
+                background: rgba(255,255,255,.15)
+            }
+
+    .main-content {
+        margin-left: 270px;
+        padding: 30px;
+    }
+</style>
+
+<div class="sidebar">
+    <h3><i class="bi bi-shop"></i> APNA MART</h3>
+    <hr>
+    <a href="/"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a asp-page="/Products/Create"><i class="bi bi-plus-circle"></i> Add Product</a>
+    <a asp-page="/Products/Scan"><i class="bi bi-qr-code-scan"></i> Scan Product</a>
+    <a asp-page="/Products/Stock"><i class="bi bi-box-seam"></i> Stock</a>
+    <a asp-page="/Products/InvoiceHistory"><i class="bi bi-receipt"></i> Invoices</a>
+</div>
+
+<div class="main-content">
+
+<div class="container-fluid">
+    <h2 class="mb-4 text-center">📷 Scan Product</h2>
+
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert @Model.MessageClass">@Model.Message</div>
+
+    }
+   
+    <!-- Scan / Add Product -->
+    <form method="post" class="row g-3 mb-4">
+        <div class="col-md-4">
+            <input type="text" class="form-control" placeholder="Enter SKU" asp-for="SKU" required />
+        </div>
+        <div class="col-md-2">
+            <input type="number" class="form-control" asp-for="Quantity" value="1" min="1" required />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary" asp-page-handler="Add">Add</button>
+        </div>
+    </form>
+
+    <!-- Cart Table -->
+    <h4 class="mt-4">🛒 Cart</h4>
+    <table class="table table-bordered mt-2 table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>SKU</th>
+                <th>Name</th>
+                <th>Price (₹)</th>
+                <th>Qty</th>
+                <th>Subtotal (₹)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Cart.Any())
+            {
+                decimal total = 0;
+                foreach (var item in Model.Cart)
+                {
+                    var subtotal = item.Product.Price * item.Quantity;
+                    total += subtotal;
+                    <tr>
+                        <td>@item.Product.SKU</td>
+                        <td>@item.Product.Name</td>
+                        <td>@item.Product.Price</td>
+                        <td>@item.Quantity</td>
+                        <td>@subtotal</td>
+                    </tr>
+                }
+                <tr>
+                    <td colspan="4" class="text-end"><strong>Total</strong></td>
+                    <td><strong>@total</strong></td>
+                </tr>
+            }
+            else
+            {
+                <tr><td colspan="5" class="text-center">No products added.</td></tr>
+            }
+        </tbody>
+    </table>
+
+    <!-- Customer Info -->
+    <h4 class="mt-4">👤 Customer Info</h4>
+    <form method="post" asp-page-handler="Confirm" class="row g-3">
+        <div class="col-md-4">
+            <input type="text" class="form-control" placeholder="Customer Name" asp-for="Customer.Name" required />
+        </div>
+        <div class="col-md-4">
+            <input type="text" class="form-control" placeholder="Customer Number" asp-for="Customer.Number" required />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-success">Confirm Sale</button>
+        </div>
+    </form>
+</div>
+</div>
